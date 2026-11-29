@@ -1,23 +1,38 @@
-/*
- * Name:    Kendrick Antwi
- * Date:    11/15/2026
- * Course:  SDC320 - Project Week 1
- * Purpose: Derived class: a Quiz is a kind of Assignment that also tracks its number of questions.
- */
+// Name: Kendrick Antwi
+// Date: 2026-11-29
+// Assignment: SDC320 Course Project - Class Implementation (Phase #1)
+// Description: Concrete Assignment subclass representing a quiz with question count metadata.
 
-namespace StudentAssignmentTracker;
+using System;
 
-// INHERITANCE (derived class): Quiz IS-A Assignment.
-public class Quiz : Assignment
+namespace StudentAssignmentTracker
 {
-    public int NumberOfQuestions { get; }
-
-    public Quiz(string title, DateTime dueDate, double pointsPossible, int numberOfQuestions)
-        : base(title, dueDate, pointsPossible)
+    public class Quiz : Assignment
     {
-        NumberOfQuestions = numberOfQuestions;
-    }
+        public int QuestionCount { get; set; }
 
-    public override string TypeName => "Quiz";
-    public override string GetExtraDetails() => $"{NumberOfQuestions} questions";
+        public Quiz(
+            int assignmentId,
+            int courseId,
+            string title,
+            DateTime dueDate,
+            double pointsAvailable,
+            int questionCount,
+            double pointsObtained = 0,
+            bool isCompleted = false)
+            : base(assignmentId, courseId, title, dueDate, pointsAvailable, pointsObtained, isCompleted)
+        {
+            QuestionCount = questionCount;
+        }
+
+        public override string GetAssignmentType()
+        {
+            return "Quiz";
+        }
+
+        public override string ToString()
+        {
+            return $"{base.ToString()} | Questions: {QuestionCount}";
+        }
+    }
 }

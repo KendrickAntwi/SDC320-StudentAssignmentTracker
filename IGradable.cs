@@ -1,17 +1,13 @@
-/*
- * Name:    Kendrick Antwi
- * Date:    11/15/2026
- * Course:  SDC320 - Project Week 1
- * Purpose: Defines the IGradable interface, the contract for any item that can be scored.
- */
+// Name: Kendrick Antwi
+// Date: 2026-11-29
+// Assignment: SDC320 Course Project - Class Implementation (Phase #1)
+// Description: Interface defining grading behavior for gradable items.
 
-namespace StudentAssignmentTracker;
-
-public interface IGradable
+namespace StudentAssignmentTracker
 {
-    double PointsPossible { get; }
-    double? PointsEarned { get; }
-
-    // Returns the score as a percentage, or null if not graded yet.
-    double? GetPercent();
+    public interface IGradable
+    {
+        double CalculatePercentage();
+        string GetGradeSummary();
+    }
 }

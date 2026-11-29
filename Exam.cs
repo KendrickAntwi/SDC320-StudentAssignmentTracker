@@ -1,23 +1,38 @@
-/*
- * Name:    Kendrick Antwi
- * Date:    11/15/2026
- * Course:  SDC320 - Project Week 1
- * Purpose: Derived class: an Exam is a kind of Assignment that also tracks its topics covered.
- */
+// Name: Kendrick Antwi
+// Date: 2026-11-29
+// Assignment: SDC320 Course Project - Class Implementation (Phase #1)
+// Description: Concrete Assignment subclass representing an exam with topics covered metadata.
 
-namespace StudentAssignmentTracker;
+using System;
 
-// INHERITANCE (derived class): Exam IS-A Assignment.
-public class Exam : Assignment
+namespace StudentAssignmentTracker
 {
-    public List<string> Topics { get; }
-
-    public Exam(string title, DateTime dueDate, double pointsPossible, List<string> topics)
-        : base(title, dueDate, pointsPossible)
+    public class Exam : Assignment
     {
-        Topics = topics;
-    }
+        public string TopicsCovered { get; set; }
 
-    public override string TypeName => "Exam";
-    public override string GetExtraDetails() => "Topics: " + string.Join(", ", Topics);
+        public Exam(
+            int assignmentId,
+            int courseId,
+            string title,
+            DateTime dueDate,
+            double pointsAvailable,
+            string topicsCovered,
+            double pointsObtained = 0,
+            bool isCompleted = false)
+            : base(assignmentId, courseId, title, dueDate, pointsAvailable, pointsObtained, isCompleted)
+        {
+            TopicsCovered = topicsCovered;
+        }
+
+        public override string GetAssignmentType()
+        {
+            return "Exam";
+        }
+
+        public override string ToString()
+        {
+            return $"{base.ToString()} | Topics: {TopicsCovered}";
+        }
+    }
 }

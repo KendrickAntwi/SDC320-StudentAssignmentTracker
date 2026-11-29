@@ -1,39 +1,64 @@
-/*
- * Name:    Kendrick Antwi
- * Date:    11/15/2026
- * Course:  SDC320 - Project Week 1
- * Purpose: Represents a college course. COMPOSITION: a Course is made up of (owns) its Assignments.
- */
+// Name: Kendrick Antwi
+// Date: 2026-11-29
+// Assignment: SDC320 Course Project - Class Implementation (Phase #1)
+// Description: Class representing a module/course composed of Assignment objects.
 
-namespace StudentAssignmentTracker;
+using System.Collections.Generic;
+using System.Linq;
 
-public class Course
+namespace StudentAssignmentTracker
 {
-    public string Name { get; }
-    public string Code { get; }
-    public string Instructor { get; }
-    public int Credits { get; }
-
-    // COMPOSITION (HAS-A): a Course is composed of Assignment objects.
-    // The list is private and created inside Course, so the assignments
-    // belong to the course and are managed only through its methods.
-    private readonly List<Assignment> _assignments = new();
-
-    public Course(string name, string code, string instructor, int credits)
+    public class Course
     {
-        Name = name;
-        Code = code;
-        Instructor = instructor;
-        Credits = credits;
+        public int CourseId { get; set; }
+        public string CourseCode { get; set; }
+        public string CourseName { get; set; }
+        public string Instructor { get; set; }
+        public int Credits { get; set; }
+        public List<Assignment> Assignments { get; set; }
+
+        public Course(int courseId, string courseCode, string courseName, string instructor, int credits)
+        {
+            CourseId = courseId;
+            CourseCode = courseCode;
+            CourseName = courseName;
+            Instructor = instructor;
+            Credits = credits;
+            Assignments = new List<Assignment>();
+        }
+
+        public void AddAssignment(Assignment assignment)
+        {
+            if (assignment != null)
+            {
+                assignment.CourseId = CourseId;
+                Assignments.Add(assignment);
+            }
+        }
+
+        public double CalculateCoursePercentage()
+        {
+            double totalAvailable = Assignments.Sum(a => a.PointsAvailable);
+            if (totalAvailable <= 0)
+            {
+                return 0.0;
+            }
+
+            double totalObtained = Assignments.Sum(a => a.PointsObtained);
+            return (totalObtained / totalAvailable) * 100.0;
+        }
+
+        public string GetCourseGradeSummary()
+        {
+            double totalObtained = Assignments.Sum(a => a.PointsObtained);
+            double totalAvailable = Assignments.Sum(a => a.PointsAvailable);
+            return $"{CourseCode} - {CourseName}: {totalObtained:0.##}/{totalAvailable:0.##} ({CalculateCoursePercentage():0.0}%)";
+        }
+
+        public override string ToString()
+        {
+            return $"{CourseCode}: {CourseName} (Instructor: {Instructor}, Credits: {Credits}) | " +
+                   $"Current Grade: {CalculateCoursePercentage():0.0}% | Assignments: {Assignments.Count}";
+        }
     }
-
-    public IReadOnlyList<Assignment> Assignments => _assignments;
-
-    public void AddAssignment(Assignment assignment) => _assignments.Add(assignment);
-
-    public double TotalEarned() => _assignments.Where(a => a.PointsEarned.HasValue).Sum(a => a.PointsEarned!.Value);
-    public double TotalPossibleGraded() => _assignments.Where(a => a.PointsEarned.HasValue).Sum(a => a.PointsPossible);
-
-    public double? CurrentPercent() =>
-        TotalPossibleGraded() > 0 ? TotalEarned() / TotalPossibleGraded() * 100 : null;
 }

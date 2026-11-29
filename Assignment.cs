@@ -1,40 +1,72 @@
-/*
- * Name:    Kendrick Antwi
- * Date:    11/15/2026
- * Course:  SDC320 - Project Week 1
- * Purpose: Base class (abstract) for all schoolwork. INHERITANCE: Quiz and Exam derive from it.
- */
+// Name: Kendrick Antwi
+// Date: 2026-11-29
+// Assignment: SDC320 Course Project - Class Implementation (Phase #1)
+// Description: Abstract base class for assignments implementing IGradable with shared
+//              properties, completion tracking, and polymorphic formatting.
 
-namespace StudentAssignmentTracker;
+using System;
 
-// INHERITANCE (base class): Quiz and Exam inherit from Assignment.
-public abstract class Assignment : IGradable
+namespace StudentAssignmentTracker
 {
-    public string Title { get; set; }
-    public DateTime DueDate { get; set; }
-    public double PointsPossible { get; }
-    public double? PointsEarned { get; set; }
-    public bool IsCompleted { get; set; }
-
-    protected Assignment(string title, DateTime dueDate, double pointsPossible)
+    public abstract class Assignment : IGradable
     {
-        Title = title;
-        DueDate = dueDate;
-        PointsPossible = pointsPossible;
-    }
+        public int AssignmentId { get; set; }
+        public int CourseId { get; set; }
+        public string Title { get; set; }
+        public DateTime DueDate { get; set; }
+        public double PointsAvailable { get; set; }
+        public double PointsObtained { get; set; }
+        public bool IsCompleted { get; set; }
 
-    // Each derived class supplies its own type name and extra details.
-    public abstract string TypeName { get; }
-    public abstract string GetExtraDetails();
+        protected Assignment(
+            int assignmentId,
+            int courseId,
+            string title,
+            DateTime dueDate,
+            double pointsAvailable,
+            double pointsObtained = 0,
+            bool isCompleted = false)
+        {
+            AssignmentId = assignmentId;
+            CourseId = courseId;
+            Title = title;
+            DueDate = dueDate;
+            PointsAvailable = pointsAvailable;
+            PointsObtained = pointsObtained;
+            IsCompleted = isCompleted;
+        }
 
-    public double? GetPercent() =>
-        PointsEarned.HasValue ? PointsEarned.Value / PointsPossible * 100 : null;
+        public abstract string GetAssignmentType();
 
-    // Virtual so derived classes may override (polymorphism).
-    public virtual string GetSummary()
-    {
-        string score = PointsEarned.HasValue ? $"{PointsEarned}/{PointsPossible}" : $"--/{PointsPossible}";
-        string status = IsCompleted ? "Done" : "Pending";
-        return $"{Title,-22} {TypeName,-6} {DueDate:MM/dd/yyyy}  {score,-9} {status,-8} {GetExtraDetails()}";
+        public virtual double CalculatePercentage()
+        {
+            if (PointsAvailable <= 0)
+            {
+                return 0.0;
+            }
+
+            return (PointsObtained / PointsAvailable) * 100.0;
+        }
+
+        public virtual string GetGradeSummary()
+        {
+            return $"{PointsObtained:0.##}/{PointsAvailable:0.##} ({CalculatePercentage():0.0}%)";
+        }
+
+        public void MarkCompleted(double? pointsObtained = null)
+        {
+            IsCompleted = true;
+            if (pointsObtained.HasValue)
+            {
+                PointsObtained = pointsObtained.Value;
+            }
+        }
+
+        public override string ToString()
+        {
+            string status = IsCompleted ? "Completed" : "Pending";
+            return $"[{GetAssignmentType()}] {Title} | Due: {DueDate:yyyy-MM-dd} | " +
+                   $"Grade: {GetGradeSummary()} | Status: {status}";
+        }
     }
 }
