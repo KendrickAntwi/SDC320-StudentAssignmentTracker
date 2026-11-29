@@ -1,15 +1,17 @@
 // Name: Kendrick Antwi
 // Date: 2026-11-29
-// Assignment: SDC320 Course Project - Class Implementation (Phase #1)
-// Description: Abstract base class for assignments implementing IGradable with shared
-//              properties, completion tracking, and polymorphic formatting.
+// Purpose: Abstract base class representing a generic gradable assignment with shared properties,
+//          grade calculations, and polymorphic display methods.
 
 using System;
 
 namespace StudentAssignmentTracker
 {
+    // Abstraction: marked 'abstract' so generic assignments cannot be instantiated directly;
+    // concrete subclasses (Quiz, Exam) must implement GetAssignmentType().
     public abstract class Assignment : IGradable
     {
+        // Access Specifiers: public properties expose controlled read/write access to assignment data.
         public int AssignmentId { get; set; }
         public int CourseId { get; set; }
         public string Title { get; set; }
@@ -18,6 +20,8 @@ namespace StudentAssignmentTracker
         public double PointsObtained { get; set; }
         public bool IsCompleted { get; set; }
 
+        // Protected Constructor: restricted to derived classes (Quiz and Exam) via ': base(...)'
+        // so common assignment state is always initialized consistently.
         protected Assignment(
             int assignmentId,
             int courseId,
@@ -36,6 +40,7 @@ namespace StudentAssignmentTracker
             IsCompleted = isCompleted;
         }
 
+        // Abstract method enforced on all subclasses.
         public abstract string GetAssignmentType();
 
         public virtual double CalculatePercentage()
@@ -51,6 +56,11 @@ namespace StudentAssignmentTracker
         public virtual string GetGradeSummary()
         {
             return $"{PointsObtained:0.##}/{PointsAvailable:0.##} ({CalculatePercentage():0.0}%)";
+        }
+
+        public string GetSummary()
+        {
+            return GetGradeSummary();
         }
 
         public void MarkCompleted(double? pointsObtained = null)

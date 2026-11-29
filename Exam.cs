@@ -1,7 +1,6 @@
 // Name: Kendrick Antwi
 // Date: 2026-11-29
-// Assignment: SDC320 Course Project - Class Implementation (Phase #1)
-// Description: Concrete Assignment subclass representing an exam with topics covered metadata.
+// Purpose: Concrete Assignment subclass representing an Exam with topics covered metadata.
 
 using System;
 
@@ -11,6 +10,8 @@ namespace StudentAssignmentTracker
     {
         public string TopicsCovered { get; set; }
 
+        // Public Constructor: chains to the protected base Assignment constructor using ': base(...)'
+        // and initializes Exam-specific TopicsCovered.
         public Exam(
             int assignmentId,
             int courseId,

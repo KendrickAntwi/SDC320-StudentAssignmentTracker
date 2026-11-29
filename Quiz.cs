@@ -1,7 +1,6 @@
 // Name: Kendrick Antwi
 // Date: 2026-11-29
-// Assignment: SDC320 Course Project - Class Implementation (Phase #1)
-// Description: Concrete Assignment subclass representing a quiz with question count metadata.
+// Purpose: Concrete Assignment subclass representing a Quiz with question count metadata.
 
 using System;
 
@@ -11,6 +10,8 @@ namespace StudentAssignmentTracker
     {
         public int QuestionCount { get; set; }
 
+        // Public Constructor: chains to the protected base Assignment constructor using ': base(...)'
+        // and initializes Quiz-specific QuestionCount.
         public Quiz(
             int assignmentId,
             int courseId,

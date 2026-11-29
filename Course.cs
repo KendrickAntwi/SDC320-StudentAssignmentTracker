@@ -1,7 +1,6 @@
 // Name: Kendrick Antwi
 // Date: 2026-11-29
-// Assignment: SDC320 Course Project - Class Implementation (Phase #1)
-// Description: Class representing a module/course composed of Assignment objects.
+// Purpose: Represents an academic course composed of Assignment objects and calculates overall grades.
 
 using System.Collections.Generic;
 using System.Linq;
@@ -10,6 +9,7 @@ namespace StudentAssignmentTracker
 {
     public class Course
     {
+        // Public properties with get/set access specifiers for course metadata and composed assignments.
         public int CourseId { get; set; }
         public string CourseCode { get; set; }
         public string CourseName { get; set; }
@@ -17,6 +17,20 @@ namespace StudentAssignmentTracker
         public int Credits { get; set; }
         public List<Assignment> Assignments { get; set; }
 
+        // Compatibility aliases used by display helpers.
+        public string Code
+        {
+            get => CourseCode;
+            set => CourseCode = value;
+        }
+
+        public string Name
+        {
+            get => CourseName;
+            set => CourseName = value;
+        }
+
+        // Public Constructor: initializes required course attributes and instantiates the Assignments list.
         public Course(int courseId, string courseCode, string courseName, string instructor, int credits)
         {
             CourseId = courseId;
@@ -34,6 +48,29 @@ namespace StudentAssignmentTracker
                 assignment.CourseId = CourseId;
                 Assignments.Add(assignment);
             }
+        }
+
+        public double TotalEarned()
+        {
+            return Assignments.Sum(a => a.PointsObtained);
+        }
+
+        public double TotalPossibleGraded()
+        {
+            return Assignments
+                .Where(a => a.IsCompleted)
+                .Sum(a => a.PointsAvailable);
+        }
+
+        public double CurrentPercent()
+        {
+            double possible = TotalPossibleGraded();
+            if (possible <= 0)
+            {
+                return 0.0;
+            }
+
+            return (TotalEarned() / possible) * 100.0;
         }
 
         public double CalculateCoursePercentage()

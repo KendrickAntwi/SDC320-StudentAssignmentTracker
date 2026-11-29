@@ -1,8 +1,7 @@
 // Name: Kendrick Antwi
 // Date: 2026-11-29
-// Assignment: SDC320 Course Project - Class Implementation (Phase #1)
-// Description: Console application providing interactive course/assignment management,
-//              upcoming 7-day deadline filtering, and polymorphic assignment output.
+// Purpose: Console entry point for the Student Assignment Tracker integrating SQLite CRUD operations,
+//          user instructions, deadline filtering, and polymorphic assignment output.
 
 using System;
 using System.Collections.Generic;
@@ -13,19 +12,22 @@ namespace StudentAssignmentTracker
 {
     internal class Program
     {
-        private static readonly List<Course> Courses = new List<Course>();
-        private static int _nextCourseId = 1;
-        private static int _nextAssignmentId = 1;
+        // Private static field restricting database helper access to Program methods.
+        private static readonly DatabaseHelper Db = new DatabaseHelper("assignment_tracker.db");
 
         private static void Main(string[] args)
         {
-            SeedSampleData();
+            Console.WriteLine("Student Assignment Tracker");
+            Console.WriteLine("Name: Kendrick Antwi");
+            Console.WriteLine("Welcome! Use the menu below to manage your courses, quizzes, and exams.");
+            Console.WriteLine("All changes are saved automatically");
+            Console.WriteLine();
 
             bool running = true;
             while (running)
             {
                 PrintMenu();
-                Console.Write("Select an option: ");
+                Console.Write("Select an option (1-11): ");
                 string choice = (Console.ReadLine() ?? string.Empty).Trim();
                 Console.WriteLine();
 
@@ -50,17 +52,23 @@ namespace StudentAssignmentTracker
                         AddAssignment();
                         break;
                     case "7":
-                        MarkAssignmentCompleted();
+                        UpdateCourse();
                         break;
                     case "8":
-                        DeleteAssignment();
+                        UpdateAssignment();
                         break;
                     case "9":
+                        DeleteAssignment();
+                        break;
+                    case "10":
+                        DeleteCourse();
+                        break;
+                    case "11":
                         running = false;
                         Console.WriteLine("Exiting Student Assignment Tracker. Goodbye!");
                         break;
                     default:
-                        Console.WriteLine("Invalid selection. Please choose a number from 1 to 9.");
+                        Console.WriteLine("Invalid selection. Please enter a number between 1 and 11.");
                         break;
                 }
 
@@ -70,16 +78,18 @@ namespace StudentAssignmentTracker
 
         private static void PrintMenu()
         {
-            Console.WriteLine("=== Student Assignment Tracker (Phase #1) ===");
-            Console.WriteLine("1. View Enrolled Courses");
-            Console.WriteLine("2. View Assignments for a Course");
-            Console.WriteLine("3. View Assignments Due in Next 7 Days");
-            Console.WriteLine("4. View Course Grade Summaries");
-            Console.WriteLine("5. Add a New Course");
-            Console.WriteLine("6. Add an Assignment (Quiz or Exam)");
-            Console.WriteLine("7. Mark Assignment Completed / Update Score");
-            Console.WriteLine("8. Delete an Assignment");
-            Console.WriteLine("9. Exit");
+            Console.WriteLine("Student Assignment Tracker");
+            Console.WriteLine("1.   View All Enrolled Courses");
+            Console.WriteLine("2.   View Assignments for a Course");
+            Console.WriteLine("3.   View Assignments Due in Next 7 Days");
+            Console.WriteLine("4.   View Course Grade Summaries");
+            Console.WriteLine("5.  Add a New Course");
+            Console.WriteLine("6.  Add an Assignment (Quiz or Exam)");
+            Console.WriteLine("7.  Update Course Information");
+            Console.WriteLine("8.  Update Assignment Score / Status / Due Date");
+            Console.WriteLine("9.  Delete an Assignment");
+            Console.WriteLine("10. Delete a Course (and its Assignments)");
+            Console.WriteLine("11. Exit");
         }
 
         private static void PrintAssignmentDetails(Assignment assignment)
@@ -89,14 +99,15 @@ namespace StudentAssignmentTracker
 
         private static void ViewCourses()
         {
-            if (Courses.Count == 0)
+            List<Course> courses = Db.GetAllCoursesWithAssignments();
+            if (courses.Count == 0)
             {
-                Console.WriteLine("No courses found.");
+                Console.WriteLine("No courses found in database.");
                 return;
             }
 
-            Console.WriteLine("Enrolled Courses:");
-            foreach (Course course in Courses)
+            Console.WriteLine("Enrolled Courses: ");
+            foreach (Course course in courses)
             {
                 Console.WriteLine($"  ID {course.CourseId}: {course.ToString()}");
             }
@@ -104,7 +115,7 @@ namespace StudentAssignmentTracker
 
         private static void ViewAssignmentsForCourse()
         {
-            Course course = PromptForCourse();
+            Course? course = PromptForCourse();
             if (course == null)
             {
                 return;
@@ -117,7 +128,7 @@ namespace StudentAssignmentTracker
                 return;
             }
 
-            foreach (Assignment assignment in course.Assignments.OrderBy(a => a.DueDate))
+            foreach (Assignment assignment in course.Assignments)
             {
                 PrintAssignmentDetails(assignment);
             }
@@ -125,10 +136,11 @@ namespace StudentAssignmentTracker
 
         private static void ViewUpcomingDeadlines()
         {
+            List<Course> courses = Db.GetAllCoursesWithAssignments();
             DateTime today = DateTime.Today;
             DateTime cutoff = today.AddDays(7);
 
-            var upcoming = Courses
+            var upcoming = courses
                 .SelectMany(c => c.Assignments.Select(a => new { Course = c, Assignment = a }))
                 .Where(x => x.Assignment.DueDate.Date >= today && x.Assignment.DueDate.Date <= cutoff)
                 .OrderBy(x => x.Assignment.DueDate)
@@ -150,14 +162,15 @@ namespace StudentAssignmentTracker
 
         private static void ViewGradeSummaries()
         {
-            if (Courses.Count == 0)
+            List<Course> courses = Db.GetAllCoursesWithAssignments();
+            if (courses.Count == 0)
             {
                 Console.WriteLine("No courses available.");
                 return;
             }
 
             Console.WriteLine("Course Grade Summaries:");
-            foreach (Course course in Courses)
+            foreach (Course course in courses)
             {
                 Console.WriteLine($"  {course.GetCourseGradeSummary()}");
             }
@@ -165,7 +178,7 @@ namespace StudentAssignmentTracker
 
         private static void AddCourse()
         {
-            Console.Write("Course Code (e.g., SDC320): ");
+            Console.Write("Course Code (example., SDC342): ");
             string code = (Console.ReadLine() ?? string.Empty).Trim();
             Console.Write("Course Name: ");
             string name = (Console.ReadLine() ?? string.Empty).Trim();
@@ -174,34 +187,34 @@ namespace StudentAssignmentTracker
             Console.Write("Credits: ");
             if (!int.TryParse(Console.ReadLine(), out int credits) || credits <= 0)
             {
-                Console.WriteLine("Validation error: Credits must be a positive whole number.");
+                Console.WriteLine("Error: Credits must be a positive integer.");
                 return;
             }
 
             if (string.IsNullOrWhiteSpace(code) || string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(instructor))
             {
-                Console.WriteLine("Validation error: Course code, name, and instructor are required.");
+                Console.WriteLine("Error: Course code, name, and instructor are required.");
                 return;
             }
 
-            Course course = new Course(_nextCourseId++, code, name, instructor, credits);
-            Courses.Add(course);
-            Console.WriteLine($"Course '{course.CourseCode} - {course.CourseName}' added successfully.");
+            var course = new Course(0, code, name, instructor, credits);
+            int newId = Db.AddCourse(course);
+            Console.WriteLine($"Saved new course '{course.CourseCode} - {course.CourseName}' (ID: {newId}) to SQLite.");
         }
 
         private static void AddAssignment()
         {
-            Course course = PromptForCourse();
+            Course? course = PromptForCourse();
             if (course == null)
             {
                 return;
             }
 
-            Console.Write("Type (1 for Quiz, 2 for Exam): ");
+            Console.Write("Type 1 for Quiz, 2 for Exam: ");
             string typeChoice = (Console.ReadLine() ?? string.Empty).Trim();
             if (typeChoice != "1" && typeChoice != "2")
             {
-                Console.WriteLine("Validation error: Select 1 for Quiz or 2 for Exam.");
+                Console.WriteLine("Error: Select 1 for Quiz or 2 for Exam.");
                 return;
             }
 
@@ -209,7 +222,7 @@ namespace StudentAssignmentTracker
             string title = (Console.ReadLine() ?? string.Empty).Trim();
             if (string.IsNullOrWhiteSpace(title))
             {
-                Console.WriteLine("Validation error: Title cannot be empty.");
+                Console.WriteLine("Error: Title cannot be empty.");
                 return;
             }
 
@@ -221,14 +234,14 @@ namespace StudentAssignmentTracker
                 DateTimeStyles.None,
                 out DateTime dueDate))
             {
-                Console.WriteLine("Validation error: Invalid date format. Use yyyy-MM-dd.");
+                Console.WriteLine("Error: Invalid date format. Use yyyy-MM-dd.");
                 return;
             }
 
             Console.Write("Points Available: ");
             if (!double.TryParse(Console.ReadLine(), out double pointsAvailable) || pointsAvailable <= 0)
             {
-                Console.WriteLine("Validation error: Points available must be greater than 0.");
+                Console.WriteLine("Error: Points available must be greater than 0.");
                 return;
             }
 
@@ -238,11 +251,11 @@ namespace StudentAssignmentTracker
                 Console.Write("Number of Questions: ");
                 if (!int.TryParse(Console.ReadLine(), out int questionCount) || questionCount <= 0)
                 {
-                    Console.WriteLine("Validation error: Question count must be a positive integer.");
+                    Console.WriteLine("Error: Question count must be a positive integer.");
                     return;
                 }
 
-                created = new Quiz(_nextAssignmentId++, course.CourseId, title, dueDate, pointsAvailable, questionCount);
+                created = new Quiz(0, course.CourseId, title, dueDate, pointsAvailable, questionCount);
             }
             else
             {
@@ -250,112 +263,196 @@ namespace StudentAssignmentTracker
                 string topics = (Console.ReadLine() ?? string.Empty).Trim();
                 if (string.IsNullOrWhiteSpace(topics))
                 {
-                    Console.WriteLine("Validation error: Topics covered cannot be empty.");
+                    Console.WriteLine("Error: Topics covered cannot be empty.");
                     return;
                 }
 
-                created = new Exam(_nextAssignmentId++, course.CourseId, title, dueDate, pointsAvailable, topics);
+                created = new Exam(0, course.CourseId, title, dueDate, pointsAvailable, topics);
             }
 
-            course.AddAssignment(created);
-            Console.WriteLine($"Added {created.GetAssignmentType()} '{created.Title}' to {course.CourseCode}.");
+            int newId = Db.AddAssignment(created);
+            Console.WriteLine($"Saved {created.GetAssignmentType()} '{created.Title}' (ID: {newId}) to SQLite.");
         }
 
-        private static void MarkAssignmentCompleted()
+        private static void UpdateCourse()
         {
-            Course course = PromptForCourse();
+            Course? course = PromptForCourse();
             if (course == null)
             {
                 return;
             }
 
-            Console.Write("Assignment ID: ");
-            if (!int.TryParse(Console.ReadLine(), out int assignmentId))
+            Console.Write($"New Course Code [{course.CourseCode}]: ");
+            string codeInput = (Console.ReadLine() ?? string.Empty).Trim();
+            string code = string.IsNullOrWhiteSpace(codeInput) ? course.CourseCode : codeInput;
+
+            Console.Write($"New Course Name [{course.CourseName}]: ");
+            string nameInput = (Console.ReadLine() ?? string.Empty).Trim();
+            string name = string.IsNullOrWhiteSpace(nameInput) ? course.CourseName : nameInput;
+
+            Console.Write($"New Instructor [{course.Instructor}]: ");
+            string instructorInput = (Console.ReadLine() ?? string.Empty).Trim();
+            string instructor = string.IsNullOrWhiteSpace(instructorInput) ? course.Instructor : instructorInput;
+
+            Console.Write($"New Credits [{course.Credits}]: ");
+            string creditsInput = (Console.ReadLine() ?? string.Empty).Trim();
+            int credits = course.Credits;
+            if (!string.IsNullOrWhiteSpace(creditsInput) && (!int.TryParse(creditsInput, out credits) || credits <= 0))
             {
-                Console.WriteLine("Validation error: Invalid Assignment ID.");
+                Console.WriteLine("Error: Credits must be a positive number.");
                 return;
             }
 
-            Assignment assignment = course.Assignments.FirstOrDefault(a => a.AssignmentId == assignmentId);
+            if (Db.UpdateCourse(course.CourseId, code, name, instructor, credits))
+            {
+                Console.WriteLine($"Course ID {course.CourseId} updated in SQLite.");
+            }
+        }
+
+        private static void UpdateAssignment()
+        {
+            Course? course = PromptForCourse();
+            if (course == null)
+            {
+                return;
+            }
+
+            if (course.Assignments.Count == 0)
+            {
+                Console.WriteLine("No assignments in this course to update.");
+                return;
+            }
+
+            foreach (Assignment a in course.Assignments)
+            {
+                PrintAssignmentDetails(a);
+            }
+
+            Console.Write("Enter Assignment ID to update: ");
+            if (!int.TryParse(Console.ReadLine(), out int assignmentId))
+            {
+                Console.WriteLine("Error: Invalid Assignment ID.");
+                return;
+            }
+
+            Assignment? assignment = course.Assignments.FirstOrDefault(a => a.AssignmentId == assignmentId);
             if (assignment == null)
             {
                 Console.WriteLine("Assignment not found in this course.");
                 return;
             }
 
-            Console.Write($"Points Obtained (0 to {assignment.PointsAvailable}): ");
-            if (!double.TryParse(Console.ReadLine(), out double obtained) || obtained < 0 || obtained > assignment.PointsAvailable)
+            Console.Write($"Points Obtained (0 to {assignment.PointsAvailable}) [{assignment.PointsObtained}]: ");
+            string ptsInput = (Console.ReadLine() ?? string.Empty).Trim();
+            double obtained = assignment.PointsObtained;
+            if (!string.IsNullOrWhiteSpace(ptsInput))
             {
-                Console.WriteLine($"Validation error: Points obtained must be between 0 and {assignment.PointsAvailable}.");
+                if (!double.TryParse(ptsInput, out obtained) || obtained < 0 || obtained > assignment.PointsAvailable)
+                {
+                    Console.WriteLine($"Error: Points must be between 0 and {assignment.PointsAvailable}.");
+                    return;
+                }
+            }
+
+            Console.Write($"Mark as Completed? (y/n) [{(assignment.IsCompleted ? "y" : "n")}]: ");
+            string compInput = (Console.ReadLine() ?? string.Empty).Trim().ToLowerInvariant();
+            bool isCompleted = string.IsNullOrWhiteSpace(compInput) ? assignment.IsCompleted : compInput == "y";
+
+            Console.Write($"Due Date (yyyy-MM-dd) [{assignment.DueDate:yyyy-MM-dd}]: ");
+            string dateInput = (Console.ReadLine() ?? string.Empty).Trim();
+            DateTime dueDate = assignment.DueDate;
+            if (!string.IsNullOrWhiteSpace(dateInput) &&
+                !DateTime.TryParseExact(dateInput, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out dueDate))
+            {
+                Console.WriteLine("Error: Invalid date format. Use yyyy-MM-dd.");
                 return;
             }
 
-            assignment.MarkCompleted(obtained);
-            Console.WriteLine($"Updated '{assignment.Title}' -> {assignment.GetGradeSummary()} (Completed).");
+            if (Db.UpdateAssignmentProgress(assignment.AssignmentId, obtained, isCompleted, dueDate))
+            {
+                Console.WriteLine($"Assignment '{assignment.Title}' updated in SQLite.");
+            }
         }
 
         private static void DeleteAssignment()
         {
-            Course course = PromptForCourse();
+            Course? course = PromptForCourse();
             if (course == null)
             {
                 return;
             }
 
-            Console.Write("Assignment ID to delete: ");
+            if (course.Assignments.Count == 0)
+            {
+                Console.WriteLine("No assignments in this course.");
+                return;
+            }
+
+            foreach (Assignment a in course.Assignments)
+            {
+                PrintAssignmentDetails(a);
+            }
+
+            Console.Write("Enter Assignment ID to delete: ");
             if (!int.TryParse(Console.ReadLine(), out int assignmentId))
             {
-                Console.WriteLine("Validation error: Invalid Assignment ID.");
+                Console.WriteLine("Error: Invalid Assignment ID.");
                 return;
             }
 
-            Assignment assignment = course.Assignments.FirstOrDefault(a => a.AssignmentId == assignmentId);
-            if (assignment == null)
+            if (Db.DeleteAssignment(assignmentId))
             {
-                Console.WriteLine("Assignment not found in this course.");
-                return;
+                Console.WriteLine($"Deleted Assignment ID {assignmentId} from SQLite.");
             }
-
-            course.Assignments.Remove(assignment);
-            Console.WriteLine($"Deleted assignment '{assignment.Title}'.");
+            else
+            {
+                Console.WriteLine("Assignment ID not found.");
+            }
         }
 
-        private static Course PromptForCourse()
+        private static void DeleteCourse()
         {
-            if (Courses.Count == 0)
+            Course? course = PromptForCourse();
+            if (course == null)
+            {
+                return;
+            }
+
+            if (Db.DeleteCourse(course.CourseId))
+            {
+                Console.WriteLine($"Deleted Course '{course.CourseCode}' and its associated assignments from SQLite.");
+            }
+        }
+
+        private static Course? PromptForCourse()
+        {
+            List<Course> courses = Db.GetAllCoursesWithAssignments();
+            if (courses.Count == 0)
             {
                 Console.WriteLine("No courses available.");
                 return null;
             }
 
-            ViewCourses();
+            Console.WriteLine("Available Courses:");
+            foreach (Course c in courses)
+            {
+                Console.WriteLine($"  ID {c.CourseId}: {c.CourseCode} - {c.CourseName}");
+            }
+
             Console.Write("Enter Course ID: ");
             if (!int.TryParse(Console.ReadLine(), out int courseId))
             {
-                Console.WriteLine("Validation error: Invalid Course ID.");
+                Console.WriteLine("Error: Invalid Course ID.");
                 return null;
             }
 
-            Course course = Courses.FirstOrDefault(c => c.CourseId == courseId);
-            if (course == null)
+            Course? selected = courses.FirstOrDefault(c => c.CourseId == courseId);
+            if (selected == null)
             {
                 Console.WriteLine("Course not found.");
             }
 
-            return course;
-        }
-
-        private static void SeedSampleData()
-        {
-            Course sdc320 = new Course(_nextCourseId++, "SDC320", "Object-Oriented Programming", "Dr. Mensah", 3);
-            sdc320.AddAssignment(new Quiz(_nextAssignmentId++, sdc320.CourseId, "OOP Concepts Quiz", DateTime.Today.AddDays(3), 20, 10, 18, true));
-            sdc320.AddAssignment(new Exam(_nextAssignmentId++, sdc320.CourseId, "Midterm Exam", DateTime.Today.AddDays(6), 100, "Abstraction, Inheritance, Polymorphism", 0, false));
-
-            Course cmsc135 = new Course(_nextCourseId++, "CMSC135", "Computer Networking", "Prof. Boateng", 3);
-            cmsc135.AddAssignment(new Quiz(_nextAssignmentId++, cmsc135.CourseId, "TCP/IP & DNS Quiz", DateTime.Today.AddDays(2), 25, 12, 22, true));
-
-            Courses.Add(sdc320);
-            Courses.Add(cmsc135);
+            return selected;
         }
     }
 }
