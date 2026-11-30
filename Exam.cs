@@ -1,6 +1,6 @@
 // Name: Kendrick Antwi
-// Date: 2026-11-29
-// Purpose: Concrete Assignment subclass representing an Exam with topics covered metadata.
+// Date: 2026-11-30
+// Purpose: Concrete subclass of Assignment representing a major exam with proctoring and weight details.
 
 using System;
 
@@ -8,24 +8,34 @@ namespace StudentAssignmentTracker
 {
     public class Exam : Assignment
     {
-        public string TopicsCovered { get; set; }
+        // Access Specifiers: public getters with private setters to protect exam configuration.
+        public bool IsProctored { get; private set; }
+        public double WeightPercentage { get; private set; }
 
-        // Public Constructor: chains to the protected base Assignment constructor using ': base(...)'
-        // and initializes Exam-specific TopicsCovered.
+        // Primary Public Constructor chaining to the protected base constructor.
         public Exam(
             int assignmentId,
             int courseId,
             string title,
             DateTime dueDate,
             double pointsAvailable,
-            string topicsCovered,
+            bool isProctored,
+            double weightPercentage,
             double pointsObtained = 0,
             bool isCompleted = false)
             : base(assignmentId, courseId, title, dueDate, pointsAvailable, pointsObtained, isCompleted)
         {
-            TopicsCovered = topicsCovered;
+            IsProctored = isProctored;
+            WeightPercentage = weightPercentage;
         }
 
+        // Overloaded Public Constructor for standard ungraded proctored exams.
+        public Exam(int assignmentId, int courseId, string title, DateTime dueDate, double pointsAvailable, double weightPercentage)
+            : this(assignmentId, courseId, title, dueDate, pointsAvailable, true, weightPercentage, 0, false)
+        {
+        }
+
+        // Abstraction implementation: fulfills the abstract GetAssignmentType() contract.
         public override string GetAssignmentType()
         {
             return "Exam";
@@ -33,7 +43,8 @@ namespace StudentAssignmentTracker
 
         public override string ToString()
         {
-            return $"{base.ToString()} | Topics: {TopicsCovered}";
+            string proctorLabel = IsProctored ? "Proctored" : "Unproctored";
+            return $"{base.ToString()} | {proctorLabel} | Weight: {WeightPercentage:0.#}%";
         }
     }
 }

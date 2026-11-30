@@ -1,5 +1,5 @@
 // Name: Kendrick Antwi
-// Date: 2026-11-29
+// Date: 2026-11-30
 // Purpose: Represents an academic course composed of Assignment objects and calculates overall grades.
 
 using System.Collections.Generic;
@@ -9,28 +9,18 @@ namespace StudentAssignmentTracker
 {
     public class Course
     {
-        // Public properties with get/set access specifiers for course metadata and composed assignments.
-        public int CourseId { get; set; }
-        public string CourseCode { get; set; }
-        public string CourseName { get; set; }
-        public string Instructor { get; set; }
-        public int Credits { get; set; }
-        public List<Assignment> Assignments { get; set; }
+        // Access Specifiers: public getters with private setters prevent external tampering;
+        // internal backing list is private and exposed as a read-only collection.
+        public int CourseId { get; private set; }
+        public string CourseCode { get; private set; }
+        public string CourseName { get; private set; }
+        public string Instructor { get; private set; }
+        public int Credits { get; private set; }
 
-        // Compatibility aliases used by display helpers.
-        public string Code
-        {
-            get => CourseCode;
-            set => CourseCode = value;
-        }
+        private readonly List<Assignment> _assignments;
+        public IReadOnlyList<Assignment> Assignments => _assignments.AsReadOnly();
 
-        public string Name
-        {
-            get => CourseName;
-            set => CourseName = value;
-        }
-
-        // Public Constructor: initializes required course attributes and instantiates the Assignments list.
+        // Primary Public Constructor.
         public Course(int courseId, string courseCode, string courseName, string instructor, int credits)
         {
             CourseId = courseId;
@@ -38,64 +28,45 @@ namespace StudentAssignmentTracker
             CourseName = courseName;
             Instructor = instructor;
             Credits = credits;
-            Assignments = new List<Assignment>();
+            _assignments = new List<Assignment>();
+        }
+
+        // Overloaded Public Constructor defaulting to 3 credits.
+        public Course(int courseId, string courseCode, string courseName, string instructor)
+            : this(courseId, courseCode, courseName, instructor, 3)
+        {
         }
 
         public void AddAssignment(Assignment assignment)
         {
             if (assignment != null)
             {
-                assignment.CourseId = CourseId;
-                Assignments.Add(assignment);
+                _assignments.Add(assignment);
             }
         }
 
-        public double TotalEarned()
+        // Private helper method only needed inside Course for grade computation.
+        private double GetTotalAvailablePoints()
         {
-            return Assignments.Sum(a => a.PointsObtained);
-        }
-
-        public double TotalPossibleGraded()
-        {
-            return Assignments
-                .Where(a => a.IsCompleted)
-                .Sum(a => a.PointsAvailable);
-        }
-
-        public double CurrentPercent()
-        {
-            double possible = TotalPossibleGraded();
-            if (possible <= 0)
-            {
-                return 0.0;
-            }
-
-            return (TotalEarned() / possible) * 100.0;
+            return _assignments.Sum(a => a.PointsAvailable);
         }
 
         public double CalculateCoursePercentage()
         {
-            double totalAvailable = Assignments.Sum(a => a.PointsAvailable);
+            double totalAvailable = GetTotalAvailablePoints();
             if (totalAvailable <= 0)
             {
                 return 0.0;
             }
 
-            double totalObtained = Assignments.Sum(a => a.PointsObtained);
+            double totalObtained = _assignments.Sum(a => a.PointsObtained);
             return (totalObtained / totalAvailable) * 100.0;
-        }
-
-        public string GetCourseGradeSummary()
-        {
-            double totalObtained = Assignments.Sum(a => a.PointsObtained);
-            double totalAvailable = Assignments.Sum(a => a.PointsAvailable);
-            return $"{CourseCode} - {CourseName}: {totalObtained:0.##}/{totalAvailable:0.##} ({CalculateCoursePercentage():0.0}%)";
         }
 
         public override string ToString()
         {
             return $"{CourseCode}: {CourseName} (Instructor: {Instructor}, Credits: {Credits}) | " +
-                   $"Current Grade: {CalculateCoursePercentage():0.0}% | Assignments: {Assignments.Count}";
+                   $"Current Grade: {CalculateCoursePercentage():0.0}% | Assignments: {_assignments.Count}";
         }
     }
 }

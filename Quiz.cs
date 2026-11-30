@@ -1,6 +1,6 @@
 // Name: Kendrick Antwi
-// Date: 2026-11-29
-// Purpose: Concrete Assignment subclass representing a Quiz with question count metadata.
+// Date: 2026-11-30
+// Purpose: Concrete subclass of Assignment representing a quiz with question count and time limit.
 
 using System;
 
@@ -8,10 +8,11 @@ namespace StudentAssignmentTracker
 {
     public class Quiz : Assignment
     {
-        public int QuestionCount { get; set; }
+        // Access Specifiers: public getters with private setters so quiz metadata is controlled internally.
+        public int QuestionCount { get; private set; }
+        public int TimeLimitMinutes { get; private set; }
 
-        // Public Constructor: chains to the protected base Assignment constructor using ': base(...)'
-        // and initializes Quiz-specific QuestionCount.
+        // Primary Public Constructor chaining to the protected base constructor.
         public Quiz(
             int assignmentId,
             int courseId,
@@ -19,13 +20,22 @@ namespace StudentAssignmentTracker
             DateTime dueDate,
             double pointsAvailable,
             int questionCount,
+            int timeLimitMinutes,
             double pointsObtained = 0,
             bool isCompleted = false)
             : base(assignmentId, courseId, title, dueDate, pointsAvailable, pointsObtained, isCompleted)
         {
             QuestionCount = questionCount;
+            TimeLimitMinutes = timeLimitMinutes;
         }
 
+        // Overloaded Public Constructor for quick ungraded quiz creation with default 15-minute limit.
+        public Quiz(int assignmentId, int courseId, string title, DateTime dueDate, double pointsAvailable, int questionCount)
+            : this(assignmentId, courseId, title, dueDate, pointsAvailable, questionCount, 15, 0, false)
+        {
+        }
+
+        // Abstraction implementation: fulfills the abstract GetAssignmentType() contract.
         public override string GetAssignmentType()
         {
             return "Quiz";
@@ -33,7 +43,7 @@ namespace StudentAssignmentTracker
 
         public override string ToString()
         {
-            return $"{base.ToString()} | Questions: {QuestionCount}";
+            return $"{base.ToString()} | Questions: {QuestionCount} ({TimeLimitMinutes} mins)";
         }
     }
 }

@@ -1,5 +1,5 @@
 // Name: Kendrick Antwi
-// Date: 2026-11-29
+// Date: 2026-11-30
 // Purpose: Abstract base class representing a generic gradable assignment with shared properties,
 //          grade calculations, and polymorphic display methods.
 
@@ -11,14 +11,15 @@ namespace StudentAssignmentTracker
     // concrete subclasses (Quiz, Exam) must implement GetAssignmentType().
     public abstract class Assignment : IGradable
     {
-        // Access Specifiers: public properties expose controlled read/write access to assignment data.
-        public int AssignmentId { get; set; }
-        public int CourseId { get; set; }
-        public string Title { get; set; }
-        public DateTime DueDate { get; set; }
-        public double PointsAvailable { get; set; }
-        public double PointsObtained { get; set; }
-        public bool IsCompleted { get; set; }
+        // Access Specifiers: public getters expose read access while protected setters
+        // restrict direct property mutation to this class and derived subclasses.
+        public int AssignmentId { get; protected set; }
+        public int CourseId { get; protected set; }
+        public string Title { get; protected set; }
+        public DateTime DueDate { get; protected set; }
+        public double PointsAvailable { get; protected set; }
+        public double PointsObtained { get; protected set; }
+        public bool IsCompleted { get; protected set; }
 
         // Protected Constructor: restricted to derived classes (Quiz and Exam) via ': base(...)'
         // so common assignment state is always initialized consistently.
@@ -40,6 +41,17 @@ namespace StudentAssignmentTracker
             IsCompleted = isCompleted;
         }
 
+        // Overloaded Protected Constructor: creates a new ungraded assignment defaulting to 0 points.
+        protected Assignment(
+            int assignmentId,
+            int courseId,
+            string title,
+            DateTime dueDate,
+            double pointsAvailable)
+            : this(assignmentId, courseId, title, dueDate, pointsAvailable, 0, false)
+        {
+        }
+
         // Abstract method enforced on all subclasses.
         public abstract string GetAssignmentType();
 
@@ -58,17 +70,12 @@ namespace StudentAssignmentTracker
             return $"{PointsObtained:0.##}/{PointsAvailable:0.##} ({CalculatePercentage():0.0}%)";
         }
 
-        public string GetSummary()
+        public void RecordScore(double pointsObtained)
         {
-            return GetGradeSummary();
-        }
-
-        public void MarkCompleted(double? pointsObtained = null)
-        {
-            IsCompleted = true;
-            if (pointsObtained.HasValue)
+            if (pointsObtained >= 0)
             {
-                PointsObtained = pointsObtained.Value;
+                PointsObtained = pointsObtained;
+                IsCompleted = true;
             }
         }
 

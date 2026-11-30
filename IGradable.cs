@@ -1,11 +1,9 @@
 // Name: Kendrick Antwi
-// Date: 2026-11-29
-// Purpose: Interface defining the grading contract implemented by abstract and concrete assignment classes.
+// Date: 2026-11-30
+// Purpose: Interface defining core grading contract methods implemented by gradable coursework.
 
 namespace StudentAssignmentTracker
 {
-    // Abstraction via Interface: defines what grading operations a gradable item must provide
-    // without dictating how the calculation or formatting is implemented.
     public interface IGradable
     {
         double CalculatePercentage();
