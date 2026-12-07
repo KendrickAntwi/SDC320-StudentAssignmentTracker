@@ -87,9 +87,8 @@ namespace StudentAssignmentTracker
 
         public string GetCourseGradeSummary()
         {
-            double totalObtained = Assignments.Sum(a => a.PointsObtained);
-            double totalAvailable = Assignments.Sum(a => a.PointsAvailable);
-            return $"{CourseCode} - {CourseName}: {totalObtained:0.##}/{totalAvailable:0.##} ({CalculateCoursePercentage():0.0}%)";
+            // Only completed (graded) work counts toward the current grade.
+            return $"{CourseCode} - {CourseName}: {TotalEarned():0.##}/{TotalPossibleGraded():0.##} ({CurrentPercent():0.0}%)";
         }
 
         public override string ToString()

@@ -142,7 +142,7 @@ namespace StudentAssignmentTracker
 
             var upcoming = courses
                 .SelectMany(c => c.Assignments.Select(a => new { Course = c, Assignment = a }))
-                .Where(x => x.Assignment.DueDate.Date >= today && x.Assignment.DueDate.Date <= cutoff)
+                .Where(x => x.Assignment.DueDate.Date >= today && x.Assignment.DueDate.Date <= cutoff && !x.Assignment.IsCompleted)
                 .OrderBy(x => x.Assignment.DueDate)
                 .ToList();
 
@@ -397,6 +397,12 @@ namespace StudentAssignmentTracker
             if (!int.TryParse(Console.ReadLine(), out int assignmentId))
             {
                 Console.WriteLine("Error: Invalid Assignment ID.");
+                return;
+            }
+
+            if (!course.Assignments.Any(a => a.AssignmentId == assignmentId))
+            {
+                Console.WriteLine("Assignment ID not found in this course.");
                 return;
             }
 
