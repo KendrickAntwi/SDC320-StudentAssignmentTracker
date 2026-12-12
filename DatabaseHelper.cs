@@ -1,7 +1,8 @@
 // Name: Kendrick Antwi
-// Date: 2026-11-29
-// Purpose: Handles SQLite database creation, schema initialization, realistic seed data,
-//          and full CRUD operations for Courses and Assignments in assignment_tracker.db.
+// Date: December 12, 2026
+// Assignment: SDC320 Final Project
+// Description: Talks to the SQLite database. Creates the tables, adds starter data,
+//              and handles add, read, update and delete for courses and assignments.
 
 using System;
 using System.Collections.Generic;
@@ -12,11 +13,10 @@ namespace StudentAssignmentTracker
 {
     public class DatabaseHelper
     {
-        // Access specifier: private readonly field encapsulates the database connection string
-        // so external classes cannot alter the database path directly.
+        // Access specifier: private, so no other class can change the database path.
         private readonly string _connectionString;
 
-        // Constructor: initializes the SQLite connection string and ensures tables and seed data exist.
+        // Constructor: sets the connection string and makes sure the tables exist.
         public DatabaseHelper(string dbFileName = "assignment_tracker.db")
         {
             _connectionString = $"Data Source={dbFileName}";
@@ -28,7 +28,7 @@ namespace StudentAssignmentTracker
             var connection = new SqliteConnection(_connectionString);
             connection.Open();
 
-            // Enable SQLite foreign key enforcement so ON DELETE CASCADE works properly.
+            // Turn on foreign keys so deleting a course also deletes its assignments.
             using var pragmaCmd = connection.CreateCommand();
             pragmaCmd.CommandText = "PRAGMA foreign_keys = ON;";
             pragmaCmd.ExecuteNonQuery();
@@ -81,7 +81,7 @@ namespace StudentAssignmentTracker
                 return;
             }
 
-            // Realistic starter courses and assignments
+            // Starter data so the app isn't empty the first time it runs.
             int sdc320Id = InsertCourseInternal(connection, "SDC320", "Object-Oriented Programming", "Dr. Mensah", 3);
             InsertAssignmentInternal(connection, new Quiz(0, sdc320Id, "Abstraction & Interfaces Quiz", DateTime.Today.AddDays(-2), 20, 10, 19, true));
             InsertAssignmentInternal(connection, new Exam(0, sdc320Id, "Midterm OOP Exam", DateTime.Today.AddDays(4), 100, "Abstraction, Inheritance, Polymorphism, SQLite", 0, false));
@@ -91,7 +91,7 @@ namespace StudentAssignmentTracker
             InsertAssignmentInternal(connection, new Exam(0, cmsc135Id, "Network Security Practical Exam", DateTime.Today.AddDays(6), 80, "Packet Analysis, Firewalls, Routing", 0, false));
         }
 
-        // ==================== CREATE ====================
+        // Create
 
         public int AddCourse(Course course)
         {
@@ -161,7 +161,7 @@ namespace StudentAssignmentTracker
             return Convert.ToInt32(cmd.ExecuteScalar());
         }
 
-        // ==================== READ ====================
+        // Read
 
         public List<Course> GetAllCoursesWithAssignments()
         {
@@ -240,7 +240,7 @@ namespace StudentAssignmentTracker
                 double obtained = reader.GetDouble(6);
                 bool completed = reader.GetInt32(7) == 1;
 
-                // Polymorphism: instantiate concrete Quiz or Exam subclasses based on stored AssignmentType.
+                // Polymorphism: build a Quiz or an Exam depending on the saved type.
                 if (string.Equals(type, "Quiz", StringComparison.OrdinalIgnoreCase))
                 {
                     int questionCount = reader.IsDBNull(8) ? 0 : reader.GetInt32(8);
@@ -256,7 +256,7 @@ namespace StudentAssignmentTracker
             return list;
         }
 
-        // ==================== UPDATE ====================
+        // Update
 
         public bool UpdateCourse(int courseId, string courseCode, string courseName, string instructor, int credits)
         {
@@ -296,7 +296,7 @@ namespace StudentAssignmentTracker
             return cmd.ExecuteNonQuery() > 0;
         }
 
-        // ==================== DELETE ====================
+        // Delete
 
         public bool DeleteAssignment(int assignmentId)
         {

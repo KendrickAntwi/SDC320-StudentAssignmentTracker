@@ -1,17 +1,17 @@
 // Name: Kendrick Antwi
-// Date: 2026-11-29
-// Purpose: Abstract base class representing a generic gradable assignment with shared properties,
-//          grade calculations, and polymorphic display methods.
+// Date: December 12, 2026
+// Assignment: SDC320 Final Project
+// Description: Abstract base class for Quiz and Exam. Holds the shared assignment data and grade math.
 
 using System;
 
 namespace StudentAssignmentTracker
 {
-    // Abstraction: marked 'abstract' so generic assignments cannot be instantiated directly;
-    // concrete subclasses (Quiz, Exam) must implement GetAssignmentType().
+    // Abstract class: you can't create a plain Assignment, only a Quiz or an Exam.
+    // Interface: it signs the IGradable contract.
     public abstract class Assignment : IGradable
     {
-        // Access Specifiers: public properties expose controlled read/write access to assignment data.
+        // Access specifiers: public properties so other classes can read and set the data.
         public int AssignmentId { get; set; }
         public int CourseId { get; set; }
         public string Title { get; set; }
@@ -20,8 +20,7 @@ namespace StudentAssignmentTracker
         public double PointsObtained { get; set; }
         public bool IsCompleted { get; set; }
 
-        // Protected Constructor: restricted to derived classes (Quiz and Exam) via ': base(...)'
-        // so common assignment state is always initialized consistently.
+        // Constructor: protected, so only Quiz and Exam can call it with base(...).
         protected Assignment(
             int assignmentId,
             int courseId,
@@ -40,7 +39,7 @@ namespace StudentAssignmentTracker
             IsCompleted = isCompleted;
         }
 
-        // Abstract method enforced on all subclasses.
+        // Abstract method: every subclass has to say what type it is.
         public abstract string GetAssignmentType();
 
         public virtual double CalculatePercentage()
@@ -72,10 +71,11 @@ namespace StudentAssignmentTracker
             }
         }
 
+        // Polymorphism: Quiz and Exam override this and add their own details.
         public override string ToString()
         {
             string status = IsCompleted ? "Completed" : "Pending";
-            return $"[{GetAssignmentType()}] {Title} | Due: {DueDate:yyyy-MM-dd} | " +
+            return $"[{GetAssignmentType()}] {Title} | Due: {DueDate:MM/dd/yyyy} | " +
                    $"Grade: {GetGradeSummary()} | Status: {status}";
         }
     }

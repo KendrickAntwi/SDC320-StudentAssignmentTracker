@@ -1,11 +1,11 @@
 // Name: Kendrick Antwi
-// Date: 2026-11-29
-// Purpose: Interface defining the grading contract implemented by abstract and concrete assignment classes.
+// Date: December 12, 2026
+// Assignment: SDC320 Final Project
+// Description: Interface that says what a gradable item has to be able to do.
 
 namespace StudentAssignmentTracker
 {
-    // Abstraction via Interface: defines what grading operations a gradable item must provide
-    // without dictating how the calculation or formatting is implemented.
+    // Interface: lists the methods only. Assignment decides how they work.
     public interface IGradable
     {
         double CalculatePercentage();

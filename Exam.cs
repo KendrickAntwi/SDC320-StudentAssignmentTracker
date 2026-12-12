@@ -1,17 +1,18 @@
 // Name: Kendrick Antwi
-// Date: 2026-11-29
-// Purpose: Concrete Assignment subclass representing an Exam with topics covered metadata.
+// Date: December 12, 2026
+// Assignment: SDC320 Final Project
+// Description: Exam is a type of Assignment. It also keeps track of the topics it covers.
 
 using System;
 
 namespace StudentAssignmentTracker
 {
+    // Inheritance: Exam gets everything from Assignment.
     public class Exam : Assignment
     {
         public string TopicsCovered { get; set; }
 
-        // Public Constructor: chains to the protected base Assignment constructor using ': base(...)'
-        // and initializes Exam-specific TopicsCovered.
+        // Constructor: sends the shared values up to Assignment, then sets its own.
         public Exam(
             int assignmentId,
             int courseId,
@@ -26,6 +27,7 @@ namespace StudentAssignmentTracker
             TopicsCovered = topicsCovered;
         }
 
+        // Polymorphism: fills in the abstract method from Assignment.
         public override string GetAssignmentType()
         {
             return "Exam";

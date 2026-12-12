@@ -1,17 +1,18 @@
 // Name: Kendrick Antwi
-// Date: 2026-11-29
-// Purpose: Concrete Assignment subclass representing a Quiz with question count metadata.
+// Date: December 12, 2026
+// Assignment: SDC320 Final Project
+// Description: Quiz is a type of Assignment. It also keeps track of how many questions it has.
 
 using System;
 
 namespace StudentAssignmentTracker
 {
+    // Inheritance: Quiz gets everything from Assignment.
     public class Quiz : Assignment
     {
         public int QuestionCount { get; set; }
 
-        // Public Constructor: chains to the protected base Assignment constructor using ': base(...)'
-        // and initializes Quiz-specific QuestionCount.
+        // Constructor: sends the shared values up to Assignment, then sets its own.
         public Quiz(
             int assignmentId,
             int courseId,
@@ -26,6 +27,7 @@ namespace StudentAssignmentTracker
             QuestionCount = questionCount;
         }
 
+        // Polymorphism: fills in the abstract method from Assignment.
         public override string GetAssignmentType()
         {
             return "Quiz";

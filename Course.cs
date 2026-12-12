@@ -1,6 +1,7 @@
 // Name: Kendrick Antwi
-// Date: 2026-11-29
-// Purpose: Represents an academic course composed of Assignment objects and calculates overall grades.
+// Date: December 12, 2026
+// Assignment: SDC320 Final Project
+// Description: A course and the assignments inside it. Also works out the course grade.
 
 using System.Collections.Generic;
 using System.Linq;
@@ -9,15 +10,17 @@ namespace StudentAssignmentTracker
 {
     public class Course
     {
-        // Public properties with get/set access specifiers for course metadata and composed assignments.
+        // Access specifiers: public properties for the course info.
         public int CourseId { get; set; }
         public string CourseCode { get; set; }
         public string CourseName { get; set; }
         public string Instructor { get; set; }
         public int Credits { get; set; }
+
+        // Composition: a Course owns a list of its Assignments.
         public List<Assignment> Assignments { get; set; }
 
-        // Compatibility aliases used by display helpers.
+        // Shorter names used by MessageDisplay.
         public string Code
         {
             get => CourseCode;
@@ -30,7 +33,7 @@ namespace StudentAssignmentTracker
             set => CourseName = value;
         }
 
-        // Public Constructor: initializes required course attributes and instantiates the Assignments list.
+        // Constructor: sets the course info and starts an empty assignment list.
         public Course(int courseId, string courseCode, string courseName, string instructor, int credits)
         {
             CourseId = courseId;
@@ -55,6 +58,7 @@ namespace StudentAssignmentTracker
             return Assignments.Sum(a => a.PointsObtained);
         }
 
+        // Only finished assignments count toward the grade so far.
         public double TotalPossibleGraded()
         {
             return Assignments
@@ -87,14 +91,13 @@ namespace StudentAssignmentTracker
 
         public string GetCourseGradeSummary()
         {
-            // Only completed (graded) work counts toward the current grade.
             return $"{CourseCode} - {CourseName}: {TotalEarned():0.##}/{TotalPossibleGraded():0.##} ({CurrentPercent():0.0}%)";
         }
 
         public override string ToString()
         {
             return $"{CourseCode}: {CourseName} (Instructor: {Instructor}, Credits: {Credits}) | " +
-                   $"Current Grade: {CalculateCoursePercentage():0.0}% | Assignments: {Assignments.Count}";
+                   $"Current Grade: {CurrentPercent():0.0}% | Assignments: {Assignments.Count}";
         }
     }
 }
